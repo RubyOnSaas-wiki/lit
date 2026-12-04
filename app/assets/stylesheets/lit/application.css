@@ -52,6 +52,64 @@ i.fa {
 .well .form-search {
   margin-bottom: 15px;
 }
+.added_filter {
+  margin-top: 10px;
+}
+.added_filter_date {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.added_filter_date label {
+  flex: 0 0 32px;
+  margin-bottom: 0;
+  font-size: 11px;
+  font-weight: normal;
+}
+.added_filter_date .form-control {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  padding: 2px 4px;
+}
+.added_filter_date .button {
+  margin-left: 4px;
+}
+.added_filter .added_days {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.added_filter .added_days li {
+  flex: 0 0 50%;
+  padding: 1px 2px 1px 0;
+}
+.added_filter .added_days a {
+  display: block;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.added_filter .added_days a:hover {
+  background: #eee;
+  text-decoration: none;
+}
+.added_filter .added_days li.active a {
+  background: #337ab7;
+  color: #fff;
+}
+.added_filter .added_days .added_day_count {
+  color: #999;
+}
+.added_filter .added_days li.active .added_day_count {
+  color: #ddd;
+}
+.localization_key_row .added_at {
+  margin-left: 6px;
+}
 .localization_row em {
   color: #bbb;
 }

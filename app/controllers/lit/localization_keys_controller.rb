@@ -5,6 +5,10 @@ module Lit
     before_action :find_localization_scope, except: %i[destroy find_localization]
     before_action :find_localization_key, only: %i[star destroy change_completed restore_deleted]
 
+    helper_method :added_day_options, :added_day_value
+
+    ADDED_DAY_OPTIONS_LIMIT = 10
+
     def index
       get_localization_keys
     end
@@ -12,6 +16,7 @@ module Lit
     def not_translated
       @scope = @scope.not_completed
       @tag_options_scope = @tag_options_scope.not_completed
+      @added_days_scope = @added_days_scope.not_completed
       get_localization_keys
     end
 
@@ -19,6 +24,7 @@ module Lit
       @scope = @scope.unscope(where: :is_deleted).not_active.visited_again
       @tag_options_scope =
         @tag_options_scope.unscope(where: :is_deleted).not_active.visited_again
+      @added_days_scope = @added_days_scope.unscope(where: :is_deleted).not_active.visited_again
       get_localization_keys
     end
 
@@ -31,6 +37,7 @@ module Lit
 
     def starred
       @scope = @scope.where(is_starred: true)
+      @added_days_scope = @added_days_scope.where(is_starred: true)
 
       if defined?(Kaminari) && @scope.respond_to?(Kaminari.config.page_method_name)
         @scope = @scope.send(Kaminari.config.page_method_name, params[:page])
@@ -81,7 +88,7 @@ module Lit
       @search_options =
         if params.respond_to?(:permit)
           # `tags` is an array; a flat splat into #permit silently drops it.
-          params.permit(:key, :key_prefix, :order, :tags, :show_empty_lookups, tags: [])
+          params.permit(:key, :key_prefix, :order, :tags, :show_empty_lookups, :added_from, :added_to, tags: [])
         else
           params.slice(*valid_keys)
         end
@@ -90,6 +97,7 @@ module Lit
       # tag filter, otherwise picking one tag hides every tag it does not
       # co-occur with and OR-ing a second one becomes impossible.
       @tag_options_scope = LocalizationKey.distinct.active.search(@search_options.except(:tags))
+      @added_days_scope = LocalizationKey.distinct.active.search(@search_options.except(:added_from, :added_to))
     end
 
     def get_localization_keys
@@ -112,7 +120,30 @@ module Lit
     end
 
     def valid_keys
-      %w[key key_prefix order tags show_empty_lookups]
+      %w[key key_prefix order tags show_empty_lookups added_from added_to]
+    end
+
+    def added_day_value(name)
+      LocalizationKeySearchQuery.parse_day(@search_options[name])&.iso8601
+    end
+
+    def added_day_options
+      @_added_day_options ||=
+        begin
+          if LocalizationKey.connection.adapter_name.match?(/postg/i)
+            zone = LocalizationKey.connection.quote(Time.zone.tzinfo.identifier)
+            day = "DATE((#{LocalizationKey.quoted_table_name}.created_at AT TIME ZONE 'UTC') AT TIME ZONE #{zone})"
+            LocalizationKey.where(id: @added_days_scope.reorder(nil).select(:id))
+                           .where.not(created_at: nil)
+                           .group(Arel.sql(day))
+                           .order(Arel.sql("#{day} DESC"))
+                           .limit(ADDED_DAY_OPTIONS_LIMIT)
+                           .count
+                           .map { |date, count| [date.to_s, count] }
+          else
+            []
+          end
+        end
     end
 
     def tag_options_key_scope

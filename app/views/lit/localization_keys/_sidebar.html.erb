@@ -20,6 +20,34 @@
                          data: { placeholder: 'Filter by tag' } %>
         </div>
       <% end %>
+      <% added_from, added_to = added_day_value(:added_from), added_day_value(:added_to) %>
+      <div class="form-group added_filter"
+           title="The day a key first reached this environment, e.g. pre-prod after a deploy. Both days are included. A deleted key that is restored keeps its first day.">
+        <label>Added</label>
+        <% if added_from || added_to %>
+          <%= link_to 'clear', url_for(@search_options.except(:added_from, :added_to)), class: 'pull-right added_filter_clear' %>
+        <% end %>
+        <div class="added_filter_date">
+          <%= label_tag :added_from, 'from', class: 'text-muted' %>
+          <%= date_field_tag :added_from, added_from, class: 'form-control input-sm' %>
+        </div>
+        <div class="added_filter_date">
+          <%= label_tag :added_to, 'to', class: 'text-muted' %>
+          <%= date_field_tag :added_to, added_to, class: 'form-control input-sm' %>
+          <button type="submit" class="button button-default button-sm" title="Filter"><%= draw_icon 'filter' %></button>
+        </div>
+        <% if added_day_options.any? %>
+          <ul class="added_days">
+            <% added_day_options.each do |day, count| %>
+              <li class="<%= 'active' if added_from == day && added_to == day %>">
+                <%= link_to url_for(@search_options.merge(added_from: day, added_to: day)) do %>
+                  <%= day %> <span class="added_day_count">(<%= count %>)</span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
     <% end %>
     <ul class="nav nav-pills nav-stacked">
       <li class="<%= "active" if params[:action]=='not_translated' %>">
