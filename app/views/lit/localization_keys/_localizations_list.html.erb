@@ -9,6 +9,9 @@
       <td>
         <strong><%= lk.localization_key %></strong>
         <i class="fa fa-clipboard js-copy_to_clipboard copy_to_clipboard_button " data-key="<%= lk.localization_key %>"></i>
+        <% if lk.created_at %>
+          <small class="text-muted added_at" title="Added to this environment">added <%= lk.created_at.to_date.iso8601 %></small>
+        <% end %>
         <% if lk.last_visited_at %>
           <span class="badge">
             (Last visited - <%= lk.last_visited_at %>)

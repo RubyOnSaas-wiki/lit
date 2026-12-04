@@ -12,8 +12,17 @@ class LocalizationKeySearchQuery
     search_key
     search_tags
     search_completed
+    search_added_dates
     hide_empty_rails_lookups
     @scope
+  end
+
+  def self.parse_day(value)
+    value = value.to_s
+    return unless value.match?(/\A[1-9]\d{3}-\d{2}-\d{2}\z/)
+    Date.iso8601(value)
+  rescue ArgumentError
+    nil
   end
 
   private
@@ -60,6 +69,14 @@ class LocalizationKeySearchQuery
   def search_completed
     return if @params[:include_completed].to_i != 1
     @scope = @scope.not_completed
+  end
+
+  def search_added_dates
+    from = self.class.parse_day(@params[:added_from])
+    to = self.class.parse_day(@params[:added_to])
+    created_at = Lit::LocalizationKey.arel_table[:created_at]
+    @scope = @scope.where(created_at.gteq(from.in_time_zone)) if from
+    @scope = @scope.where(created_at.lt((to + 1).in_time_zone)) if to
   end
 
   # Someone searching for a key wants to find it, whatever state it is in.

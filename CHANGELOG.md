@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
+## [1.3.4] - 2026-12-04
+### Added
+- An "Added" filter in the sidebar of every key list, Translate! included: a From and a To
+  day (both included, in `Time.zone`) for when a key reached this environment, which is the
+  row's `created_at`. On pre-prod that is the deploy that brought the key. It works together
+  with the key search, tags and prefix, and order, prefix and page links keep it
+  (`added_from` / `added_to`, `YYYY-MM-DD`; a day that is not valid is ignored). Batch touch
+  touches only the filtered keys. A deleted key that is restored keeps its first day, so it
+  is not listed under the deploy that brought it back.
+- Under it, links to the ten latest days keys were added on in the current list, with how
+  many, set both days at once. They are counted in one grouped query (PostgreSQL only; other
+  databases get no links).
+- Each key in the list shows the day it was added.
+
 ## [1.3.3] - 2026-11-08
 ### Removed
 - 1.3.2's storing of `default:` text, which must not be deployed. A default can be built at
